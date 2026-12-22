@@ -3,5 +3,6 @@ services:
     name: class-video-converter
     runtime: docker
     plan: free
-    rootDir: render-source
+    dockerfilePath: ./render-source/Dockerfile
+    dockerContext: ./render-source
     healthCheckPath: /
