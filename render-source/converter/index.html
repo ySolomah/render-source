@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Class Video Converter</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Class video converter</h1>
+      <p>Paste a YouTube video link to download an MP3 or MP4. Videos can be up to five hours long.</p>
+    </header>
+    <form>
+      <label for="url">YouTube video link</label>
+      <input id="url" type="url" inputmode="url" required placeholder="https://www.youtube.com/watch?v=…">
+      <fieldset>
+        <legend>Download format</legend>
+        <label><input type="radio" name="format" value="mp3" checked> MP3 · 320 kbps</label>
+        <label><input type="radio" name="format" value="mp4"> MP4 · best available video and audio</label>
+      </fieldset>
+      <label><input id="permission" type="checkbox" required> I own this content or have permission to download it.</label>
+      <button>Convert video</button>
+      <p id="status" role="status"></p>
+    </form>
+  </main>
+</body>
+</html>
