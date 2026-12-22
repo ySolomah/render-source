@@ -74,11 +74,28 @@ async function convert(key, job, id, format) {
     }
     job.state = "ready";
   } catch (error) {
-    job.state = "failed";
-    job.message = error.stderr
-      ? "The source or conversion was unavailable. Check the video and try again."
+    const stage = job.state === "checking" ? "source lookup" : "media conversion";
+    const diagnostic = String(error.stderr || "");
+    let message = diagnostic
+      ? "The " + stage + " failed. Check the Render logs for the error category."
       : error.message;
+    if (/sign in|confirm you.re not a bot|login required/i.test(diagnostic)) {
+      message = "YouTube requires sign-in for this request from the host.";
+    } else if (/HTTP Error (403|429)|Too Many Requests|Forbidden/i.test(diagnostic)) {
+      message = "YouTube or its media server blocked or rate-limited this host.";
+    } else if (/video unavailable|private video|video has been removed/i.test(diagnostic)) {
+      message = "YouTube reported that this video is unavailable to the host.";
+    } else if (/no space left|disk quota exceeded/i.test(diagnostic)) {
+      message = "The host ran out of temporary storage.";
+    } else if (/requested format is not available/i.test(diagnostic)) {
+      message = "YouTube did not provide a compatible format to this host.";
+    } else if (/ffmpeg|ffprobe/i.test(diagnostic)) {
+      message = "FFmpeg could not finish processing this video.";
+    }
+    console.error("Conversion failed:", stage, format, message, "exit:", error.code ?? "unknown");
     await rm(work, { recursive: true, force: true }).catch(() => {});
+    job.message = message;
+    job.state = "failed";
   } finally {
     job.finished = Date.now();
   }
