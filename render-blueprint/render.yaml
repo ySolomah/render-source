@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: class-video-converter
+    runtime: docker
+    plan: free
+    rootDir: render-source
+    healthCheckPath: /
